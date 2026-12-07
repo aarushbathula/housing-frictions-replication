@@ -1,0 +1,63 @@
+WELFARE SUMMARY
+===============
+
+Decentralized equilibrium (CE)
+  Source:                         Dynare steady state
+  Urban share s*:                 0.850005
+  Growth rate g* (% p.a.):        1.2400
+  Tightness theta*:               0.349999
+  Flow welfare Wflow*:            1.036583
+  Lifetime welfare Vlife*:        36.894354
+  Vacancy elasticity epsilon:     0.409494
+  Searcher share 1-epsilon:       0.590506
+  Hosios gap phi-(1-epsilon):     -0.090506
+  Total dWflow/ds along CE path:  0.001417
+  Omega^g = beta*nu*xi*s^(xi-1)*Vlife: 0.361685
+  Total wedge residual:           0.363101
+
+  Local dWflow/ds at CE:          0.001417
+  Local Omega^g at CE:            0.361685
+  Local diagnostic D(s*_CE):      0.363101
+  Growth share of wedge (%):      99.6098
+
+Planner benchmark (constrained-efficient BGP benchmark)
+  Urban share s*:                 0.970718
+  Growth rate g* (% p.a.):        1.3608
+  Tightness theta*:               3.311348
+  Flow welfare Wflow*:            1.029953
+  Lifetime welfare Vlife*:        38.236516
+  Vacancy elasticity epsilon:     0.260142
+  Searcher share 1-epsilon:       0.739858
+  Total dWflow/ds along planner path: -0.360191
+  Omega^g = beta*nu*xi*s^(xi-1)*Vlife: 0.360203
+  Total wedge residual:           0.000012
+
+Comparison
+  Delta = (Vlife_SP - Vlife_CE) / Vlife_CE * 100: 3.6379%%
+  Planner selection method:                          fminbnd_argmax
+  Feasible s range on the grid:                      [0.500000, 0.990000]
+  Planner benchmark hits feasible s boundary:        0
+  Planner inner theta search hits boundary:          0
+
+Interpretation
+  The script follows the welfare section of Model-Architecture-Consistency-Fixed.tex.
+  The Hosios diagnostic uses phi - (1 - epsilon(theta)). A zero gap implies
+  that the searcher surplus share matches the search-side elasticity in the
+  decentralized benchmark. A non-zero Hosios gap identifies a search-side
+  congestion distortion; it does not by itself measure the separate growth
+  wedge Omega^g. The near-zero local dWflow/ds at the decentralized benchmark
+  is an envelope consequence of free entry, not evidence that the search wedge
+  is quantitatively small. Any full-system Hosios counterfactual should be
+  treated as a separate branch-selection exercise rather than read off from
+  the local slope. Under the planner benchmark, the total slope is the
+  economically relevant object
+  because the planner also adjusts tightness and housing capacity when s changes.
+
+Scope note
+  This remains a constrained-efficient BGP benchmark rather than a full
+  Ramsey planner. For each urban share, the code chooses planner-optimal
+  tightness/housing capacity subject to matching, housing accumulation, and
+  resource feasibility, without imposing private bargaining or investment
+  conditions. The wedge equations are therefore diagnostics rather than the
+  direct optimizer, and the CE derivative path away from the solved Dynare
+  point still uses a reduced BGP reconstruction.

@@ -1,0 +1,5 @@
+label,kappa_I_bar,gamma_V_bar,high_branch_exists_at_0p50,high_branch_exists_at_0p59,high_branch_s_at_0p50,high_branch_s_at_0p53,coarse_last_good_phi,coarse_first_bad_phi,fine_last_good_phi,fine_first_bad_phi,coarse_file,fine_file
+kappa_half,27.8386420951775,0.01,1,1,0.0875196976204111,0.0870915967818423,0.59,NaN,NaN,NaN,phi_kappa_half_coarse.csv,
+kappa_double,111.35456838071,0.01,1,0,0.371501816191951,0.37664602984715,0.53,0.535,0.531,0.532,phi_kappa_double_coarse.csv,phi_kappa_double_fine
+gamma_0p005,55.6772841903549,0.005,1,0,0.853339449035405,0.858058046553237,0.555,0.56,0.557,0.558,phi_gamma_0p005_coarse.csv,phi_gamma_0p005_fine
+gamma_0p02,55.6772841903549,0.02,1,1,0.101385746395063,0.100815771610586,0.59,NaN,NaN,NaN,phi_gamma_0p02_coarse.csv,

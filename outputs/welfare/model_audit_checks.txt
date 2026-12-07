@@ -1,0 +1,15 @@
+MODEL AUDIT CHECKS
+==================
+
+Matching cap M <= V
+  Baseline q*: 0.91671674
+  Baseline slack 1-q*: 0.08328326
+  eps_mu: max q under +1sd IRF 0.92668164, min slack 0.07331836, impact sd to cap 8.3577
+  eps_kI: max q under +1sd IRF 0.91689262, min slack 0.08310738, impact sd to cap Inf
+  eps_gV: max q under +1sd IRF 0.91743316, min slack 0.08256684, impact sd to cap 116.2493
+
+Derivative path comparison
+  current_CE_reconstruction: dWflow/ds 0.00141838, Omega_g 0.36168465, D 0.36310302, D-current 0.00000000
+  planner_inner_profile: dWflow/ds 0.00490850, Omega_g 0.36168465, D 0.36659314, D-current 0.00349012
+  fixed_theta_stationary: dWflow/ds 0.00508605, Omega_g 0.36168465, D 0.36677070, D-current 0.00366767
+  fixed_H_direct_flow: dWflow/ds 0.03898641, Omega_g 0.36168465, D 0.40067106, D-current 0.03756803
