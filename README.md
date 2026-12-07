@@ -103,3 +103,7 @@ No script reads data. The growth target comes from two FRED series, which are no
 ## Citation
 
 Bathula, A. (2026). *Locked Out of the City: Housing Search Frictions and the Growth Cost of Under-Urbanisation*. BSc dissertation, University of Warwick.
+
+## Licence
+
+Code under the MIT License; see `LICENSE`.
