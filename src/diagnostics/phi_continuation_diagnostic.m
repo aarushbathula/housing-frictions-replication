@@ -152,16 +152,20 @@ function out = probe_s(probe, p)
 out = struct('ok', false, 'theta', NaN, 'free_entry_residual', NaN, ...
     'WS_minus_WR', NaN);
 
-tmp = solve_bgp_for_s_audit(probe.s, p);
-if ~tmp.ok
+% Probe the uncapped FOC path at s_probe; the pool bound is not imposed,
+% so the probe reports W_S - W_R even where iota > 1-s.
+[theta, found] = ce_interior_theta(probe.s, p);
+if ~found
     return;
 end
-
-[resid, diag] = free_entry_residual_at_s(probe.s, p);
+st = bgp_state(probe.s, theta, p);
+if ~st.ok
+    return;
+end
 out.ok = true;
-out.theta = tmp.theta;
-out.free_entry_residual = resid;
-out.WS_minus_WR = diag.WS_minus_WR;
+out.theta = st.theta;
+out.free_entry_residual = st.free_entry_residual;
+out.WS_minus_WR = st.free_entry_residual;
 end
 
 % Tracks one equilibrium root across the phi grid by nearest-neighbour
@@ -187,232 +191,16 @@ end
 end
 
 function root_info = locate_ce_roots(p)
-s_grid = linspace(0.05, 0.98, 1600);
-resid_grid = nan(size(s_grid));
-
-for i = 1:numel(s_grid)
-    resid_grid(i) = free_entry_residual_at_s(s_grid(i), p);
+% All equilibria in every regime (interior and corners); see
+% locate_ce_equilibria. v1 used a private copy of the interior-only solver.
+eq = locate_ce_equilibria(p, 0.05, 0.98, 800);
+if isempty(eq)
+    roots = [];
+    regimes = {};
+else
+    roots = [eq.s]';
+    regimes = {eq.regime}';
 end
-
-roots = [];
-opts = optimset('TolX', 1e-10, 'Display', 'off');
-for i = 1:(numel(s_grid) - 1)
-    r1 = resid_grid(i);
-    r2 = resid_grid(i + 1);
-    if ~(isfinite(r1) && isfinite(r2))
-        continue;
-    end
-    if r1 == 0
-        roots(end + 1, 1) = s_grid(i); %#ok<AGROW>
-        continue;
-    end
-    if r1 * r2 < 0
-        roots(end + 1, 1) = fzero(@(s) free_entry_residual_at_s(s, p), ...
-            [s_grid(i), s_grid(i + 1)], opts); %#ok<AGROW>
-    end
-end
-
-if ~isempty(roots)
-    roots = sort(roots(:));
-    keep = [true; abs(diff(roots)) > 1e-8];
-    roots = roots(keep);
-end
-
-root_info = struct('roots', roots, 's_grid', s_grid, 'resid_grid', resid_grid);
-end
-
-function [resid, diag] = free_entry_residual_at_s(s, p)
-tmp = solve_bgp_for_s_audit(s, p);
-
-diag = struct( ...
-    'W_R', NaN, ...
-    'W_U', NaN, ...
-    'W_S_implied', NaN, ...
-    'pi_m', NaN, ...
-    'WS_minus_WR', NaN);
-
-if ~tmp.ok
-    resid = NaN;
-    return;
-end
-
-beta_s = tmp.beta_s;
-pi_m = tmp.M / tmp.u;
-W_R = 1 / (1 - beta_s);
-u_U_flow = p.z0 * s^p.psi - tmp.r_tilde - p.phi0 * s;
-W_U = (u_U_flow + beta_s * p.lambda_d * W_R) ...
-    / (1 - beta_s * (1 - p.lambda_d));
-W_S_implied = (1 - p.chi_tilde) + beta_s * ...
-    (pi_m * W_U + (1 - pi_m) * W_R);
-
-resid = W_S_implied - W_R;
-diag = struct( ...
-    'W_R', W_R, ...
-    'W_U', W_U, ...
-    'W_S_implied', W_S_implied, ...
-    'pi_m', pi_m, ...
-    'WS_minus_WR', W_S_implied - W_R);
-end
-
-function res = solve_bgp_for_s_audit(s, p)
-res = struct('ok', false);
-
-if s <= 0.001 || s >= 0.999
-    return;
-end
-
-beta_s = p.beta * (1 + p.nu * s^p.xi);
-if beta_s >= 1.0
-    return;
-end
-
-rho = beta_s * (1 - p.delta_h);
-M = p.lambda_d * s;
-
-[theta, found_root] = find_theta_root_audit(M, s, p, beta_s, rho);
-if ~found_root
-    return;
-end
-
-m_th = matching_probability(theta, p);
-u_val = M / m_th;
-V_val = theta * u_val;
-H_val = s + V_val;
-I_val = p.delta_h * H_val;
-q_val = M / V_val;
-
-if q_val >= 1 - 1e-10
-    return;
-end
-
-[J_V, r_tilde, linear_ok] = landlord_system_audit(q_val, s, p, beta_s, rho);
-if ~linear_ok
-    return;
-end
-
-res = struct( ...
-    'ok', true, ...
-    's', s, ...
-    'theta', theta, ...
-    'u', u_val, ...
-    'V', V_val, ...
-    'H', H_val, ...
-    'I', I_val, ...
-    'M', M, ...
-    'q', q_val, ...
-    'beta_s', beta_s, ...
-    'r_tilde', r_tilde, ...
-    'J_V', J_V);
-end
-
-function [theta, found_root] = find_theta_root_audit(M, s, p, beta_s, rho)
-theta = NaN;
-found_root = false;
-grid = linspace(0.01, 8.0, 1200);
-values = nan(size(grid));
-
-for i = 1:numel(grid)
-    values(i) = theta_residual_audit(grid(i), M, s, p, beta_s, rho);
-end
-
-opts = optimset('TolX', 1e-10, 'Display', 'off');
-for i = 1:(numel(grid) - 1)
-    f1 = values(i);
-    f2 = values(i + 1);
-    if ~isfinite(f1) || ~isfinite(f2)
-        continue;
-    end
-    if f1 == 0
-        theta = grid(i);
-        found_root = true;
-        return;
-    end
-    if f1 * f2 < 0
-        theta = fzero(@(x) theta_residual_audit(x, M, s, p, beta_s, rho), ...
-            [grid(i), grid(i + 1)], opts);
-        found_root = isfinite(theta);
-        return;
-    end
-end
-end
-
-function resid = theta_residual_audit(theta, M, s, p, beta_s, rho)
-resid = NaN;
-if theta <= 0.001 || theta > 10
-    return;
-end
-
-m_th = matching_probability(theta, p);
-if m_th <= 0
-    return;
-end
-
-u_val = M / m_th;
-if u_val <= 0
-    return;
-end
-
-V_val = theta * u_val;
-if V_val <= 0
-    return;
-end
-
-H_val = s + V_val;
-I_val = p.delta_h * H_val;
-if I_val <= 0 || p.kappa_I_bar <= 0
-    return;
-end
-
-q_val = M / V_val;
-if q_val >= 1 - 1e-10
-    return;
-end
-
-[J_V, ~, ok] = landlord_system_audit(q_val, s, p, beta_s, rho);
-if ~ok
-    return;
-end
-
-resid = p.kappa_I_bar * I_val - beta_s * J_V;
-end
-
-function [J_V, r_tilde, ok] = landlord_system_audit(q_val, s, p, beta_s, rho)
-J_V = NaN;
-r_tilde = NaN;
-ok = false;
-
-W_R = 1 / (1 - beta_s);
-W_S = W_R;
-
-a = 1 - rho * (1 - p.delta);
-b = rho * p.delta;
-c = 1 - rho * (1 - q_val);
-d = rho * q_val;
-denom_J = a * c - d * b;
-if abs(denom_J) < 1e-12
-    return;
-end
-
-alpha_V = -p.gamma_V_bar * a / denom_J;
-beta_V = d / denom_J;
-alpha_F = b * alpha_V / a;
-beta_F = (1 + b * beta_V) / a;
-
-e = 1 - beta_s * (1 - p.lambda_d);
-w_urban = p.z0 * s^p.psi;
-alpha_U = (w_urban - p.phi0 * s + beta_s * p.lambda_d * W_S) / e;
-beta_U = -1 / e;
-
-lhs_const = p.phi * (alpha_F - alpha_V);
-lhs_r = p.phi * (beta_F - beta_V);
-rhs_const = (1 - p.phi) * (alpha_U - W_S);
-rhs_r = (1 - p.phi) * beta_U;
-denom_r = lhs_r - rhs_r;
-if abs(denom_r) < 1e-12
-    return;
-end
-
-r_tilde = (rhs_const - lhs_const) / denom_r;
-J_V = alpha_V + beta_V * r_tilde;
-ok = isfinite(J_V) && isfinite(r_tilde) && J_V > 0;
+root_info = struct('roots', roots);
+root_info.regimes = regimes;
 end

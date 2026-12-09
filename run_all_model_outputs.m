@@ -14,6 +14,8 @@
 %    Step 8:    Not reported in the dissertation — model audit checks verifying the
 %               unconstrained matching branch and BGP derivative approach.
 %    Step 9:    Chapter 5 §5.3 — growth-foregone illustration (fig:growth_foregone).
+%    Step 10:   Added in v2 — global comparative statics across equilibrium regimes
+%               (outputs/irfs/equilibrium_regimes.pdf). See CHANGELOG.md.
 %
 %  Inputs:  none (reads calibration from src/config/params.m via each runner).
 %  Outputs: all files under outputs/irfs/, outputs/welfare/, outputs/calibration/.
@@ -32,31 +34,34 @@ cleanup_obj = onCleanup(@() cd(original_dir)); %#ok<NASGU>
 addpath(genpath(src_dir), '-begin');
 cd(script_dir);
 
-fprintf('\n=== 1/9 Refresh Dynare include files ===\n');
+fprintf('\n=== 1/10 Refresh Dynare include files ===\n');
 sync_dynare_params();
 
-fprintf('\n=== 2/9 Baseline IRFs ===\n');
+fprintf('\n=== 2/10 Baseline IRFs ===\n');
 run(fullfile(runners_dir, 'make_baseline_irfs.m'));
 
-fprintf('\n=== 3/9 IRF robustness fans ===\n');
+fprintf('\n=== 3/10 IRF robustness fans ===\n');
 run(fullfile(runners_dir, 'make_irf_robustness.m'));
 
-fprintf('\n=== 4/9 Welfare analysis ===\n');
+fprintf('\n=== 4/10 Welfare analysis ===\n');
 run(fullfile(runners_dir, 'make_welfare_outputs.m'));
 
-fprintf('\n=== 5/9 Welfare xi/nu sweeps ===\n');
+fprintf('\n=== 5/10 Welfare xi/nu sweeps ===\n');
 run(fullfile(runners_dir, 'make_welfare_sweeps.m'));
 
-fprintf('\n=== 6/9 Calibration tables ===\n');
+fprintf('\n=== 6/10 Calibration tables ===\n');
 run(fullfile(runners_dir, 'make_calibration_tables.m'));
 
-fprintf('\n=== 7/9 Robustness tables ===\n');
+fprintf('\n=== 7/10 Robustness tables ===\n');
 run(fullfile(runners_dir, 'make_robustness_tables.m'));
 
-fprintf('\n=== 8/9 Model audit checks ===\n');
+fprintf('\n=== 8/10 Model audit checks ===\n');
 run(fullfile(runners_dir, 'make_model_audit_outputs.m'));
 
-fprintf('\n=== 9/9 Growth-foregone illustration figure ===\n');
+fprintf('\n=== 9/10 Growth-foregone illustration figure ===\n');
 run(fullfile(runners_dir, 'make_growth_foregone.m'));
+
+fprintf('\n=== 10/10 Equilibrium regimes (global comparative statics, v2) ===\n');
+make_equilibrium_regimes();
 
 fprintf('\nAll model outputs were regenerated in %s\n', fullfile(script_dir, 'outputs'));

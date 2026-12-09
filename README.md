@@ -18,7 +18,7 @@ From the repository root in MATLAB:
 run_all_model_outputs
 ```
 
-This regenerates everything under `outputs/` in nine steps: refresh the Dynare include files, baseline IRFs, IRF robustness, welfare outputs, welfare sweeps, calibration tables, robustness tables, model audit checks, and the growth-foregone figure. Step 3 re-solves the Dynare model at 11 grid points and takes the longest; the calibration and sweep steps are closed-form.
+This regenerates everything under `outputs/` in ten steps: refresh the Dynare include files, baseline IRFs, IRF robustness, welfare outputs, welfare sweeps, calibration tables, robustness tables, model audit checks, the growth-foregone figure, and the equilibrium-regimes figure (added in v2). Step 3 re-solves the Dynare model at 11 grid points and takes the longest; the calibration and sweep steps are closed-form.
 
 To reproduce one exhibit, run its script directly:
 
@@ -58,6 +58,7 @@ outputs/                  figures and tables
 | Theta equivalence (App. A.3) | `theta_equivalence_table` | `outputs/welfare/theta_equivalence_sweep_{baseline,hosios}.{csv,tex}` |
 | Calibration sweeps (App. B) | `make_calibration_tables` | `outputs/calibration/sweep_{xi_calibration,aux_calibration}.{csv,tex}` |
 | Robustness to φ, ψ and matching form (App. C) | `make_robustness_tables` | `outputs/calibration/sweep_{phi,psi,matching_form}.{csv,tex}` |
+| Global comparative statics across equilibrium regimes (v2) | `make_equilibrium_regimes` | `outputs/irfs/equilibrium_regimes.pdf`, `outputs/calibration/equilibrium_regimes.csv` |
 
 The two Chapter 2 timing diagrams are drawn in the paper source, not generated here. A few tables in the paper combine or reformat columns from these files; the numbers are identical.
 
@@ -93,12 +94,19 @@ Targets, and the parameter each identifies:
 
 The free-entry condition typically has two roots, a low-urbanisation trap and the calibrated equilibrium. The solver selects the higher one; `diagnostic_equilibrium_uniqueness` maps both.
 
+The calibrated equilibrium is interior, but two bounds sit close to it: the fill rate q\* = 0.917 against the matching cap q ≤ 1 (from M = min{u·m(θ), V}), and the searcher inflow ι\* = 0.124 against the rural pool 1 − s\* = 0.15. Since v2, `locate_ce_equilibria` also solves the corner regimes where either bound binds, so larger shocks no longer appear to send the economy to the low-urbanisation root. See `CHANGELOG.md`.
+
 ## Data
 
 No script reads data. The growth target comes from two FRED series, which are not redistributed here:
 
 - [TFPGUKA](https://fred.stlouisfed.org/series/TFPGUKA): UK TFP growth, averaged over 1980–2007 to set the 1.24% target.
 - [RTFPNAGBA632NRUG](https://fred.stlouisfed.org/series/RTFPNAGBA632NRUG): Penn World Table UK TFP level, used as a cross-check.
+
+## Versions
+
+- `v1.0-dissertation`: the code as submitted with the BSc dissertation (University of Warwick, 2026).
+- v2 (this branch): corrected equilibrium solver and the equilibrium-regimes exhibit. The calibration, IRFs and D(s\*_CE) = 0.363 are unchanged. See `CHANGELOG.md`.
 
 ## Citation
 
