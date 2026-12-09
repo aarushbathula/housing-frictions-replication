@@ -12,17 +12,18 @@ function out = make_equilibrium_regimes()
 %
 %   Inputs:  none.
 %   Outputs: out — struct with one table per parameter; also writes
-%            outputs/calibration/equilibrium_regimes.csv and
-%            outputs/irfs/equilibrium_regimes.pdf.
+%            outputs/calibration/equilibrium_regimes.csv; the figure
+%            outputs/irfs/equilibrium_regimes.pdf is drawn from that CSV by
+%            plot_equilibrium_regimes.
 %   Paper exhibit: v2 working paper, global comparative statics figure.
 
 cfg = params();
 p0 = cfg.calibration;
 
 sweeps = { ...
-    'kappa_I_bar', '\kappa_I (multiple of calibrated)', [0.40:0.10:0.90, 0.95, 1.00, 1.05, 1.10:0.10:2.50]; ...
-    'mu_bar',      '\mu (multiple of calibrated)',      [0.50:0.10:0.90, 0.95, 1.00, 1.05, 1.10:0.10:2.00]; ...
-    'gamma_V_bar', '\gamma_V (multiple of calibrated)', [0.25:0.125:0.875, 1.00, 1.25:0.25:3.00]};
+    'kappa_I_bar', [0.40:0.10:0.90, 0.95, 1.00, 1.05, 1.10:0.10:2.50]; ...
+    'mu_bar',      [0.50:0.10:0.90, 0.95, 1.00, 1.05, 1.10:0.10:2.00]; ...
+    'gamma_V_bar', [0.25:0.125:0.875, 1.00, 1.25:0.25:3.00]};
 
 csv_path = fullfile(cfg.runtime.calibration_dir, 'equilibrium_regimes.csv');
 fid = fopen(csv_path, 'w');
@@ -31,7 +32,7 @@ fprintf(fid, 'parameter,multiple,value,n_equilibria,selected_s,selected_regime,s
 out = struct();
 for k = 1:size(sweeps, 1)
     name = sweeps{k, 1};
-    mults = sweeps{k, 3};
+    mults = sweeps{k, 2};
     n = numel(mults);
     s_sel = nan(1, n);
     regime_sel = repmat({''}, 1, n);
@@ -64,58 +65,5 @@ for k = 1:size(sweeps, 1)
 end
 fclose(fid);
 
-plot_regimes(out, sweeps, fullfile(cfg.runtime.irf_dir, 'equilibrium_regimes.pdf'));
-end
-
-function plot_regimes(out, sweeps, pdf_path)
-regimes = {'interior', 'pool_corner', 'rationing', 'rationing_pool'};
-labels = {'Interior', 'Rural pool exhausted (\iota = 1-s)', ...
-    'Matching cap binds (q = 1)', 'Both bounds bind'};
-colors = [0.00 0.45 0.74; 0.85 0.33 0.10; 0.47 0.67 0.19; 0.49 0.18 0.56];
-
-fig = figure('Visible', 'off', 'Position', [100 100 1100 340]);
-for k = 1:size(sweeps, 1)
-    name = sweeps{k, 1};
-    r = out.(name);
-    subplot(1, size(sweeps, 1), k);
-    hold on;
-    % Every equilibrium in grey; the selected one coloured by regime.
-    for i = 1:numel(r.multiple)
-        sa = r.s_all{i};
-        if ~isempty(sa)
-            plot(r.multiple(i) * ones(size(sa)), sa, '.', 'Color', [0.7 0.7 0.7], ...
-                'MarkerSize', 8, 'HandleVisibility', 'off');
-        end
-    end
-    for j = 1:numel(regimes)
-        mask = strcmp(r.regime_selected, regimes{j});
-        x = r.multiple(mask);
-        y = r.s_selected(mask);
-        if isempty(x)
-            x = NaN;  % keeps every regime in the legend
-            y = NaN;
-        end
-        plot(x, y, 'o', 'Color', colors(j, :), 'MarkerFaceColor', colors(j, :), ...
-            'MarkerSize', 5, 'DisplayName', labels{j});
-    end
-    xline_at(1);
-    xlabel(sweeps{k, 2});
-    if k == 1
-        ylabel('Urban share s^* (selected equilibrium)');
-    end
-    ylim([0 1]);
-    box on;
-    if k == size(sweeps, 1)
-        legend('Location', 'southoutside');
-    end
-    hold off;
-end
-set(fig, 'PaperPositionMode', 'auto');
-print(fig, pdf_path, '-dpdf');
-close(fig);
-end
-
-function xline_at(x)
-yl = [0 1];
-plot([x x], yl, 'k:', 'HandleVisibility', 'off');
+plot_equilibrium_regimes(csv_path, fullfile(cfg.runtime.irf_dir, 'equilibrium_regimes.pdf'));
 end

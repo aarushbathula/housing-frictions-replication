@@ -31,7 +31,7 @@ Economic content: in the matching-cap regime the investment condition no longer 
 
 - New: `src/helpers/bgp_state.m` (single evaluator at given (s, θ) with the cap imposed), `matching_cap_threshold.m`, `ce_interior_theta.m`, `locate_ce_equilibria.m`.
 - Changed: `solve_bgp_for_s.m` (same interface, built on the new helpers), `solve_ce_equilibrium.m` (selects the highest-s equilibrium across all regimes, reports `regime`), `diagnostics/phi_continuation_diagnostic.m` and `diagnostics/diagnostic_equilibrium_uniqueness.m` (use the shared solver instead of private copies).
-- New exhibit: `src/runners/make_equilibrium_regimes.m`, step 10 of `run_all_model_outputs.m`.
+- New exhibit: `src/runners/make_equilibrium_regimes.m` (solves the sweeps, writes `outputs/calibration/equilibrium_regimes.csv`) and `plot_equilibrium_regimes.m` (draws `outputs/irfs/equilibrium_regimes.pdf` from the CSV), step 10 of `run_all_model_outputs.m`. The committed CSV and PDF were generated with GNU Octave 8.4; regenerate in MATLAB for the final package.
 
 ### Not changed (known)
 
