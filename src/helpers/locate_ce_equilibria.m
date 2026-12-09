@@ -40,11 +40,16 @@ opts = optimset('TolX', 1e-12, 'Display', 'off');
 theta_bar = matching_cap_threshold(p);
 s_grid = linspace(s_lo, s_hi, n_grid);
 
-fe = nan(size(s_grid));     % W_S - W_R along the uncapped FOC path
-slack = nan(size(s_grid));  % (1-s) - iota along the uncapped FOC path
+% The uncapped FOC path theta(s) ends where it reaches theta_bar. Past that
+% point it is extended with the capped state at theta_bar, which is
+% continuous with it, so that a root lying between the last uncapped grid
+% point and the end of the path is still bracketed. Roots found on the
+% extension are discarded below (they are not equilibria).
+fe = nan(size(s_grid));     % W_S - W_R along the (extended) FOC path
+slack = nan(size(s_grid));  % (1-s) - iota along the (extended) FOC path
 foc_cap = nan(size(s_grid));% FOC residual with the cap binding
 for i = 1:n_grid
-    st = interior_path(s_grid(i), p);
+    st = extended_path(s_grid(i), p, theta_bar);
     if st.ok
         fe(i) = st.free_entry_residual;
         slack(i) = (1 - s_grid(i)) - st.iota;
@@ -63,18 +68,19 @@ for i = 1:(n_grid - 1)
 
     % Interior: W_S = W_R with iota inside the pool.
     if bracketed(fe, i)
-        s_r = fzero(@(x) path_value(x, p, 'fe'), [a, b], opts);
+        s_r = fzero(@(x) path_value(x, p, theta_bar, 'fe'), [a, b], opts);
         st = interior_path(s_r, p);
-        if st.ok && st.pool_feasible
+        if st.ok && st.pool_feasible && abs(st.free_entry_residual) < 1e-8
             eq = add_eq(eq, st, 'interior');
         end
     end
 
     % Pool corner: iota reaches 1-s with W_S >= W_R.
     if bracketed(slack, i)
-        s_r = fzero(@(x) path_value(x, p, 'slack'), [a, b], opts);
+        s_r = fzero(@(x) path_value(x, p, theta_bar, 'slack'), [a, b], opts);
         st = interior_path(s_r, p);
-        if st.ok && st.free_entry_residual >= -1e-10 && st.iota >= -1e-8
+        if st.ok && abs((1 - s_r) - st.iota) < 1e-8 ...
+                && st.free_entry_residual >= -1e-10 && st.iota >= -1e-8
             eq = add_eq(eq, st, 'pool_corner');
         end
     end
@@ -124,8 +130,15 @@ end
 st = bgp_state(s, theta, p);
 end
 
-function v = path_value(s, p, what)
+function st = extended_path(s, p, theta_bar)
 st = interior_path(s, p);
+if ~st.ok
+    st = bgp_state(s, theta_bar, p);
+end
+end
+
+function v = path_value(s, p, theta_bar, what)
+st = extended_path(s, p, theta_bar);
 if ~st.ok
     v = NaN;
     return;
