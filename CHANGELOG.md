@@ -37,7 +37,8 @@ Economic content: in the matching-cap regime the investment condition no longer 
 
 - `diagnostics/diagnostic_log_agglomeration.m` keeps its own interior-only solver. It is evaluated at the calibration point, where the bounds do not bind.
 - The planner solver is untouched: the planner's θ = 3.31 is far from the cap.
-- `outputs/welfare/phi_supply_sensitivity_*` and `phi_continuation_audit*` were generated with an earlier calibration (κ̄_I = 55.68) and the v1 solver. Regenerate them with `phi_supply_sensitivity` before citing them.
+- Removed the stale `outputs/welfare/phi_supply_sensitivity_summary.*` and `phi_{kappa,gamma}_*` files. They were generated with an earlier calibration (κ̄_I = 55.68) and the v1 solver, and are not reported in the dissertation. `phi_supply_sensitivity` regenerates them.
+- `outputs/welfare/phi_continuation_audit*` were generated with the v1 solver. Regenerate them with `phi_continuation_diagnostic` before citing them.
 
 ## v1.0-dissertation
 
