@@ -20,8 +20,8 @@ cfg = params();
 p0 = cfg.calibration;
 
 sweeps = { ...
-    'kappa_I_bar', '\kappa_I (multiple of calibrated)', [0.40:0.05:0.95, 0.975, 1.00, 1.025, 1.05:0.05:2.50]; ...
-    'mu_bar',      '\mu (multiple of calibrated)',      [0.50:0.05:0.95, 0.975, 1.00, 1.025, 1.05:0.05:2.00]; ...
+    'kappa_I_bar', '\kappa_I (multiple of calibrated)', [0.40:0.10:0.90, 0.95, 1.00, 1.05, 1.10:0.10:2.50]; ...
+    'mu_bar',      '\mu (multiple of calibrated)',      [0.50:0.10:0.90, 0.95, 1.00, 1.05, 1.10:0.10:2.00]; ...
     'gamma_V_bar', '\gamma_V (multiple of calibrated)', [0.25:0.125:0.875, 1.00, 1.25:0.25:3.00]};
 
 csv_path = fullfile(cfg.runtime.calibration_dir, 'equilibrium_regimes.csv');
@@ -41,11 +41,12 @@ for k = 1:size(sweeps, 1)
         p = p0;
         p.(name) = mults(i) * p0.(name);
         eq = locate_ce_equilibria(p, 0.05, 0.98, 400);
-        s_all{i} = [eq.s];
         if isempty(eq)
+            s_all{i} = [];
             fprintf(fid, '%s,%.4f,%.8f,0,,,,,,,,\n', name, mults(i), p.(name));
             continue;
         end
+        s_all{i} = [eq.s];
         e = eq(end);
         s_sel(i) = e.s;
         regime_sel{i} = e.regime;
