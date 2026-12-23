@@ -2,7 +2,9 @@
 
 Code for *Locked Out of the City: Housing Search Frictions and the Growth Cost of Under-Urbanisation* (BSc dissertation, University of Warwick, 2026).
 
-The model embeds a DMP housing search block in an endogenous-growth model calibrated to the UK. The urban share drives frontier productivity growth, so frictions that hold it below its efficient level cause a permanent growth loss rather than a one-off level effect. A local welfare diagnostic derived from the free-entry envelope, D(s\*_CE) = dW_flow/ds + Ω^g, equals 0.363 at the UK calibration: positive, so the economy is under-urbanised, without solving for an implementable planner. Supply-side instruments (construction costs, matching efficiency) dominate bargaining-based corrections, both in size and in robustness to equilibrium selection.
+The model embeds a DMP housing search block in an endogenous-growth model calibrated to the UK. The urban share drives frontier productivity growth, so frictions that hold it below its efficient level cause a permanent growth loss rather than a one-off level effect. A local welfare diagnostic derived from the free-entry envelope, D(s\*_CE) = dW_flow/ds + Ω^g, equals 0.363 at the UK calibration: positive, so the economy is under-urbanised, without solving for an implementable planner. Supply-side instruments (construction costs, matching efficiency) raise the urban share by more than bargaining-based corrections can.
+
+**Post-submission correction.** I submitted the dissertation in April 2026. Working on it since in my own time, I found that its equilibrium solver skipped two cases the model allows, and corrected it in v2 (this branch). The dissertation also argued that supply-side reform is more robust to equilibrium selection. That argument relied on the original solver, and I no longer make it. The size ranking and D(s\*_CE) = 0.363 still hold. The dissertation itself is unchanged, and its code is tagged `v1.0-dissertation`. See the [follow-up note](https://aarushbathula.com/writing/dissertation-follow-up.html) and [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Requirements
 
